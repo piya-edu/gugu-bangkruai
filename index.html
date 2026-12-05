@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="สรุปยอดขายรายวัน GUGU Chicken สาขาบางกรวย-ไทรน้อย ตามหมวดสินค้าและช่วงเวลา">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<title>สรุปยอดขายรายวัน GUGU Chicken</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Nunito:wght@400;700;800&family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: executive daily sales brief — clear, warm, numbers first
+   IDEA: the store's end-of-day POS close sheet, made readable for owners
+   PICTURE: hourly sales chart with the peak hour picked out in GUGU red
+   COLOUR and TYPE: GUGU cream ground, brand red lead, slate + leaf green support; Archivo/Nunito with Prompt for Thai
+   LAYOUT: logo, finding, day picker, KPI row, category, hours, channels, payments, cross-day heatmaps, notes */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5efeb,#1e1b1a);--card:light-dark(#fbf8f5,#2a2624);--ink:light-dark(#303030,#f5efeb);
+--muted:light-dark(#675f59,#b9aea6);--line:light-dark(#e2d8d0,#3e3835);
+--red:light-dark(#d71921,#f0484f);--slate:light-dark(#577c8e,#8fb0c0);--green:light-dark(#0c4227,#4f9a72);
+--good:light-dark(#1f7a45,#5cc189);--bad:light-dark(#b3141b,#ff6b70);--grid:light-dark(#e9e0d9,#36302d);
+--c3:light-dark(#b8862b,#e0b25a);--c4:light-dark(#7a4b8c,#b78ccb);
+--disp:Archivo,Prompt,system-ui,sans-serif;--text:Nunito,Prompt,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--text);overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 48px;display:flex;flex-direction:column;gap:clamp(28px,4vw,44px)}
+.brand{display:flex;justify-content:center}
+.brand img{display:block;width:min(340px,82%);height:auto;border-radius:16px}
+h1{font:800 clamp(28px,4.2vw,44px)/1.1 var(--disp);margin:0;text-wrap:balance;color:var(--ink)}
+h2{font:700 clamp(22px,2.6vw,28px)/1.2 var(--disp);margin:0;color:var(--slate)}
+.sub{color:var(--muted);font-size:14px;margin:6px 0 0}
+.lead{font-size:17px;line-height:1.75;margin:14px 0 0;max-width:62em}
+.lead b{font-weight:800}
+.up{color:var(--good)}.down{color:var(--bad)}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pick .lbl{color:var(--muted);font-size:14px}
+.days{display:flex;flex-wrap:wrap;gap:8px}
+.day{font:700 15px var(--text);min-height:44px;padding:8px 18px;border-radius:9999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.day[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.day:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card .k{font-size:14px;color:var(--muted)}
+.card .v{font:700 clamp(26px,3vw,32px)/1.15 var(--disp);font-variant-numeric:tabular-nums;margin:6px 0 4px;white-space:nowrap}
+.card .s{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card.hero .v{color:var(--red)}
+section{display:flex;flex-direction:column;gap:14px}
+.note{font-size:14px;color:var(--muted);margin:4px 0 0;line-height:1.6}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;overflow:visible}
+.fig text{font:12px var(--text);fill:var(--muted)}
+.fig .val{fill:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.14);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:5}
+.tip b{display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--muted);font-weight:700}
+tfoot td{font-weight:800;border-bottom:none}
+.bar{height:44px;display:flex;border-radius:10px;overflow:hidden}
+.bar span{display:flex;align-items:center;padding-left:8px;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend b{color:var(--ink)}
+details{font-size:14px;color:var(--muted);line-height:1.75}
+summary{cursor:pointer;color:var(--ink);font-weight:700}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media print{.pick{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="assets/gugu-logo.png" alt="GUGU Chicken — Korean Crispy Chicken"></div>
+
+  <header>
+    <h1>สรุปยอดขายรายวัน — สาขาบางกรวย-ไทรน้อย</h1>
+    <p class="sub">รายงานจากระบบ POS · ข้อมูลวันที่ 2–4 ธันวาคม 2569</p>
+    <p class="lead" id="lead">—</p>
+  </header>
+
+  <div class="pick">
+    <span class="lbl">เลือกวันที่</span>
+    <div class="days" id="days" role="group" aria-label="เลือกวันที่"></div>
+  </div>
+
+  <div class="kpis">
+    <div class="card hero"><div class="k">ยอดขายสุทธิ (หลังหักส่วนลด)</div><div class="v" id="k-sales">—</div><div class="s" id="k-chg">—</div></div>
+    <div class="card"><div class="k">จำนวนบิล</div><div class="v" id="k-bills">—</div><div class="s">เฉลี่ย <span id="k-avgbill">—</span> บาท/บิล</div></div>
+    <div class="card"><div class="k">จำนวนลูกค้า (คน)</div><div class="v" id="k-pax">—</div><div class="s">เฉลี่ย <span id="k-avgpax">—</span> บาท/คน</div></div>
+    <div class="card"><div class="k">เวลาเปิด–ปิดกะ</div><div class="v" id="k-shift">—</div><div class="s">มีบิลแรก–บิลสุดท้ายในช่วง <span id="k-first">—</span> ถึง <span id="k-last">—</span></div></div>
+    <div class="card"><div class="k">ส่วนลด / บิลที่ยกเลิก</div><div class="v" id="k-disc">—</div><div class="s">ยกเลิก <span id="k-void">—</span> บิล มูลค่า <span id="k-voidamt">—</span> บาท</div></div>
+  </div>
+
+  <section>
+    <div><h2>ยอดขายแยกตามหมวดสินค้า</h2><p class="note">ยอดขายก่อนหักส่วนลด เรียงจากมากไปน้อย พร้อมสัดส่วนต่อยอดขายรวมของวัน</p></div>
+    <div class="fig" id="cat-chart"></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>หมวดสินค้า</th><th>จำนวน (รายการ)</th><th>ยอดขาย (บาท)</th><th>สัดส่วน (%)</th><th>ทานที่ร้าน</th><th>ซื้อกลับบ้าน</th><th>Grab</th><th>LINE MAN</th><th>ShopeeFood</th></tr></thead>
+        <tbody id="cat-body"></tbody>
+        <tfoot id="cat-foot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div><h2>ช่วงเวลาการขายรายชั่วโมง</h2><p class="note">ยอดขายสุทธิในแต่ละชั่วโมง แท่งสีแดงคือชั่วโมงที่ขายได้สูงสุด ชี้หรือแตะที่แท่งเพื่อดูจำนวนบิลและลูกค้า</p></div>
+    <div class="fig" id="hour-chart"></div>
+    <p class="note" id="period">—</p>
+  </section>
+
+  <div class="grid2">
+    <section>
+      <div><h2>สัดส่วนยอดขายตามช่องทาง</h2><p class="note">ยอดขายก่อนหักส่วนลด แยกตามช่องทางการสั่ง</p></div>
+      <div><div class="bar" id="chan-bar"></div><div class="legend" id="chan-legend"></div></div>
+    </section>
+    <section>
+      <div><h2>การชำระเงิน</h2><p class="note">ยอดรับชำระจริง (หลังหักส่วนลด) แยกตามวิธีชำระ</p></div>
+      <div><div class="bar" id="pay-bar"></div><div class="legend" id="pay-legend"></div></div>
+    </section>
+  </div>
+
+  <section>
+    <div><h2>เปรียบเทียบทุกวันในช่วงข้อมูล</h2><p class="note">สีเข้มคือยอดขายสูง ใช้ดูว่าหมวดสินค้าและช่วงเวลาใดขายดีสม่ำเสมอ หรือขึ้นลงตามวัน คอลัมน์ที่มีกรอบคือวันที่เลือก</p></div>
+    <div class="grid2">
+      <div><p class="note">หมวดสินค้า × วัน (บาท)</p><div class="fig" id="cat-heat"></div></div>
+      <div><p class="note">ชั่วโมง × วัน (บาท)</p><div class="fig" id="hour-heat"></div></div>
+    </div>
+  </section>
+
+  <details>
+    <summary>คำอธิบายตัวเลข</summary>
+    <p>ยอดขายสุทธิ = ยอดขายหลังหักส่วนลด (รวม VAT 7%) ตรงกับ “Total Sales” ในรายงาน Daily Sales · ยอดขายตามหมวดและช่องทางเป็นยอดก่อนหักส่วนลด จึงรวมแล้วสูงกว่ายอดขายสุทธิเท่ากับส่วนลดของวันนั้น · ยอดตามวิธีชำระเงินเป็นยอดรับชำระจริงหลังหักส่วนลด · “ชุดโปรโมชัน” คือเมนูเซ็ตโปรโมชันหน้าร้าน ส่วน “โปรโมชันออนไลน์” คือเซ็ตที่ขายผ่านแอปเดลิเวอรี · รายการที่ยอดเป็น 0 บาท คือรายการที่รวมอยู่ในเซ็ตโปรโมชันแล้ว · ช่วงกลางวัน 11:00–14:00 น. และช่วงเย็น 16:00–20:00 น. เป็นช่วงที่กำหนดไว้เพื่อการสรุป · เวลาเปิด–ปิดกะมาจาก Shift Close Summary</p>
+  </details>
+  <p class="foot">ที่มา: รายงาน Daily Sales และรายงานการขายตามรายชั่วโมง จากระบบ POS สาขาบางกรวย-ไทรน้อย ออกรายงานวันที่ 4–5 ธันวาคม 2569</p>
+</div>
+
+<script>
+{
+const D = {"daily": [{"date": "2026-12-02", "gross_sales": 27104.0, "discount": 0.0, "total_sales": 27104.0, "bills": 90, "customers": 97, "void_bills": 1, "void_amount": 507.0, "shift_open": "11:31", "shift_close": "21:46", "shifts": 1}, {"date": "2026-12-03", "gross_sales": 33752.0, "discount": 250.0, "total_sales": 33502.0, "bills": 115, "customers": 123, "void_bills": 8, "void_amount": 1668.0, "shift_open": "09:48", "shift_close": "21:12", "shifts": 1}, {"date": "2026-12-04", "gross_sales": 31884.0, "discount": 245.0, "total_sales": 31639.0, "bills": 89, "customers": 91, "void_bills": 4, "void_amount": 1593.0, "shift_open": "10:13", "shift_close": "22:33", "shifts": 2}], "hourly": [{"date": "2026-12-02", "hour": 10, "slot": "10:00–11:00", "bills": 0, "customers": 0, "sales": 0.0, "discount": 0.0, "net_sales": 0.0}, {"date": "2026-12-02", "hour": 11, "slot": "11:00–12:00", "bills": 8, "customers": 8, "sales": 2209.0, "discount": 0.0, "net_sales": 2209.0}, {"date": "2026-12-02", "hour": 12, "slot": "12:00–13:00", "bills": 8, "customers": 8, "sales": 2280.0, "discount": 0.0, "net_sales": 2280.0}, {"date": "2026-12-02", "hour": 13, "slot": "13:00–14:00", "bills": 9, "customers": 9, "sales": 2310.0, "discount": 0.0, "net_sales": 2310.0}, {"date": "2026-12-02", "hour": 14, "slot": "14:00–15:00", "bills": 3, "customers": 3, "sales": 852.0, "discount": 0.0, "net_sales": 852.0}, {"date": "2026-12-02", "hour": 15, "slot": "15:00–16:00", "bills": 8, "customers": 8, "sales": 1558.0, "discount": 0.0, "net_sales": 1558.0}, {"date": "2026-12-02", "hour": 16, "slot": "16:00–17:00", "bills": 12, "customers": 14, "sales": 4784.0, "discount": 0.0, "net_sales": 4784.0}, {"date": "2026-12-02", "hour": 17, "slot": "17:00–18:00", "bills": 13, "customers": 16, "sales": 3743.0, "discount": 0.0, "net_sales": 3743.0}, {"date": "2026-12-02", "hour": 18, "slot": "18:00–19:00", "bills": 16, "customers": 18, "sales": 5489.0, "discount": 0.0, "net_sales": 5489.0}, {"date": "2026-12-02", "hour": 19, "slot": "19:00–20:00", "bills": 6, "customers": 6, "sales": 1781.0, "discount": 0.0, "net_sales": 1781.0}, {"date": "2026-12-02", "hour": 20, "slot": "20:00–21:00", "bills": 6, "customers": 6, "sales": 1591.0, "discount": 0.0, "net_sales": 1591.0}, {"date": "2026-12-02", "hour": 21, "slot": "21:00–22:00", "bills": 1, "customers": 1, "sales": 507.0, "discount": 0.0, "net_sales": 507.0}, {"date": "2026-12-03", "hour": 10, "slot": "10:00–11:00", "bills": 5, "customers": 5, "sales": 1225.0, "discount": 0.0, "net_sales": 1225.0}, {"date": "2026-12-03", "hour": 11, "slot": "11:00–12:00", "bills": 8, "customers": 8, "sales": 2130.0, "discount": 0.0, "net_sales": 2130.0}, {"date": "2026-12-03", "hour": 12, "slot": "12:00–13:00", "bills": 10, "customers": 11, "sales": 2717.0, "discount": 25.0, "net_sales": 2692.0}, {"date": "2026-12-03", "hour": 13, "slot": "13:00–14:00", "bills": 15, "customers": 15, "sales": 4733.0, "discount": 25.0, "net_sales": 4708.0}, {"date": "2026-12-03", "hour": 14, "slot": "14:00–15:00", "bills": 7, "customers": 7, "sales": 2559.0, "discount": 50.0, "net_sales": 2509.0}, {"date": "2026-12-03", "hour": 15, "slot": "15:00–16:00", "bills": 11, "customers": 11, "sales": 3004.0, "discount": 25.0, "net_sales": 2979.0}, {"date": "2026-12-03", "hour": 16, "slot": "16:00–17:00", "bills": 13, "customers": 13, "sales": 4185.0, "discount": 25.0, "net_sales": 4160.0}, {"date": "2026-12-03", "hour": 17, "slot": "17:00–18:00", "bills": 21, "customers": 22, "sales": 6723.0, "discount": 25.0, "net_sales": 6698.0}, {"date": "2026-12-03", "hour": 18, "slot": "18:00–19:00", "bills": 11, "customers": 14, "sales": 3446.0, "discount": 50.0, "net_sales": 3396.0}, {"date": "2026-12-03", "hour": 19, "slot": "19:00–20:00", "bills": 8, "customers": 11, "sales": 2198.0, "discount": 0.0, "net_sales": 2198.0}, {"date": "2026-12-03", "hour": 20, "slot": "20:00–21:00", "bills": 5, "customers": 5, "sales": 795.0, "discount": 25.0, "net_sales": 770.0}, {"date": "2026-12-03", "hour": 21, "slot": "21:00–22:00", "bills": 1, "customers": 1, "sales": 37.0, "discount": 0.0, "net_sales": 37.0}, {"date": "2026-12-04", "hour": 10, "slot": "10:00–11:00", "bills": 3, "customers": 3, "sales": 1464.0, "discount": 0.0, "net_sales": 1464.0}, {"date": "2026-12-04", "hour": 11, "slot": "11:00–12:00", "bills": 9, "customers": 11, "sales": 2939.0, "discount": 0.0, "net_sales": 2939.0}, {"date": "2026-12-04", "hour": 12, "slot": "12:00–13:00", "bills": 4, "customers": 4, "sales": 916.0, "discount": 0.0, "net_sales": 916.0}, {"date": "2026-12-04", "hour": 13, "slot": "13:00–14:00", "bills": 3, "customers": 3, "sales": 1125.0, "discount": 0.0, "net_sales": 1125.0}, {"date": "2026-12-04", "hour": 14, "slot": "14:00–15:00", "bills": 4, "customers": 4, "sales": 987.0, "discount": 0.0, "net_sales": 987.0}, {"date": "2026-12-04", "hour": 15, "slot": "15:00–16:00", "bills": 7, "customers": 7, "sales": 2399.0, "discount": 0.0, "net_sales": 2399.0}, {"date": "2026-12-04", "hour": 16, "slot": "16:00–17:00", "bills": 14, "customers": 14, "sales": 4002.0, "discount": 0.0, "net_sales": 4002.0}, {"date": "2026-12-04", "hour": 17, "slot": "17:00–18:00", "bills": 13, "customers": 13, "sales": 5800.0, "discount": 25.0, "net_sales": 5775.0}, {"date": "2026-12-04", "hour": 18, "slot": "18:00–19:00", "bills": 17, "customers": 17, "sales": 6812.0, "discount": 0.0, "net_sales": 6812.0}, {"date": "2026-12-04", "hour": 19, "slot": "19:00–20:00", "bills": 11, "customers": 11, "sales": 3847.0, "discount": 0.0, "net_sales": 3847.0}, {"date": "2026-12-04", "hour": 20, "slot": "20:00–21:00", "bills": 0, "customers": 0, "sales": 0.0, "discount": 0.0, "net_sales": 0.0}, {"date": "2026-12-04", "hour": 21, "slot": "21:00–22:00", "bills": 4, "customers": 4, "sales": 1593.0, "discount": 220.0, "net_sales": 1373.0}], "cats": [{"date": "2026-12-02", "channel": "ทานที่ร้าน", "category": "ไก่ทอด", "qty": 16, "amount": 139.0}, {"date": "2026-12-02", "channel": "ทานที่ร้าน", "category": "ต๊อกบกกี", "qty": 2, "amount": 378.0}, {"date": "2026-12-02", "channel": "ทานที่ร้าน", "category": "ซุป/เส้น", "qty": 3, "amount": 378.0}, {"date": "2026-12-02", "channel": "ทานที่ร้าน", "category": "เมนูทานเล่น", "qty": 2, "amount": 89.0}, {"date": "2026-12-02", "channel": "ทานที่ร้าน", "category": "เพิ่มเติม (Add-on)", "qty": 12, "amount": 300.0}, {"date": "2026-12-02", "channel": "ทานที่ร้าน", "category": "เครื่องดื่ม", "qty": 21, "amount": 301.0}, {"date": "2026-12-02", "channel": "ทานที่ร้าน", "category": "บรรจุภัณฑ์", "qty": 2, "amount": 0.0}, {"date": "2026-12-02", "channel": "ทานที่ร้าน", "category": "ชุดโปรโมชัน", "qty": 7, "amount": 1813.0}, {"date": "2026-12-02", "channel": "ซื้อกลับบ้าน", "category": "ไก่ทอด", "qty": 155, "amount": 2534.0}, {"date": "2026-12-02", "channel": "ซื้อกลับบ้าน", "category": "ต๊อกบกกี", "qty": 5, "amount": 1005.0}, {"date": "2026-12-02", "channel": "ซื้อกลับบ้าน", "category": "ข้าว/กระทะร้อน", "qty": 6, "amount": 715.0}, {"date": "2026-12-02", "channel": "ซื้อกลับบ้าน", "category": "ซุป/เส้น", "qty": 3, "amount": 348.0}, {"date": "2026-12-02", "channel": "ซื้อกลับบ้าน", "category": "เมนูทานเล่น", "qty": 15, "amount": 1565.0}, {"date": "2026-12-02", "channel": "ซื้อกลับบ้าน", "category": "เพิ่มเติม (Add-on)", "qty": 13, "amount": 200.0}, {"date": "2026-12-02", "channel": "ซื้อกลับบ้าน", "category": "เครื่องดื่ม", "qty": 2, "amount": 60.0}, {"date": "2026-12-02", "channel": "ซื้อกลับบ้าน", "category": "ชุดโปรโมชัน", "qty": 62, "amount": 15528.0}, {"date": "2026-12-02", "channel": "Grab", "category": "ไก่ทอด", "qty": 3, "amount": 159.0}, {"date": "2026-12-02", "channel": "Grab", "category": "เครื่องดื่ม", "qty": 1, "amount": 39.0}, {"date": "2026-12-02", "channel": "LINE MAN", "category": "ไก่ทอด", "qty": 5, "amount": 0.0}, {"date": "2026-12-02", "channel": "LINE MAN", "category": "ต๊อกบกกี", "qty": 2, "amount": 249.0}, {"date": "2026-12-02", "channel": "LINE MAN", "category": "โปรโมชันออนไลน์", "qty": 3, "amount": 687.0}, {"date": "2026-12-02", "channel": "ShopeeFood", "category": "ไก่ทอด", "qty": 7, "amount": 159.0}, {"date": "2026-12-02", "channel": "ShopeeFood", "category": "เพิ่มเติม (Add-on)", "qty": 1, "amount": 20.0}, {"date": "2026-12-02", "channel": "ShopeeFood", "category": "โปรโมชันออนไลน์", "qty": 2, "amount": 438.0}, {"date": "2026-12-03", "channel": "ทานที่ร้าน", "category": "ไก่ทอด", "qty": 18, "amount": 447.0}, {"date": "2026-12-03", "channel": "ทานที่ร้าน", "category": "ต๊อกบกกี", "qty": 2, "amount": 418.0}, {"date": "2026-12-03", "channel": "ทานที่ร้าน", "category": "ข้าว/กระทะร้อน", "qty": 2, "amount": 258.0}, {"date": "2026-12-03", "channel": "ทานที่ร้าน", "category": "ซุป/เส้น", "qty": 6, "amount": 716.0}, {"date": "2026-12-03", "channel": "ทานที่ร้าน", "category": "เมนูทานเล่น", "qty": 1, "amount": 0.0}, {"date": "2026-12-03", "channel": "ทานที่ร้าน", "category": "เพิ่มเติม (Add-on)", "qty": 5, "amount": 70.0}, {"date": "2026-12-03", "channel": "ทานที่ร้าน", "category": "เครื่องดื่ม", "qty": 14, "amount": 200.0}, {"date": "2026-12-03", "channel": "ทานที่ร้าน", "category": "บรรจุภัณฑ์", "qty": 2, "amount": 0.0}, {"date": "2026-12-03", "channel": "ทานที่ร้าน", "category": "ชุดโปรโมชัน", "qty": 7, "amount": 1604.0}, {"date": "2026-12-03", "channel": "ซื้อกลับบ้าน", "category": "ไก่ทอด", "qty": 139, "amount": 2018.0}, {"date": "2026-12-03", "channel": "ซื้อกลับบ้าน", "category": "ต๊อกบกกี", "qty": 8, "amount": 1632.0}, {"date": "2026-12-03", "channel": "ซื้อกลับบ้าน", "category": "ข้าว/กระทะร้อน", "qty": 8, "amount": 953.0}, {"date": "2026-12-03", "channel": "ซื้อกลับบ้าน", "category": "ซุป/เส้น", "qty": 2, "amount": 149.0}, {"date": "2026-12-03", "channel": "ซื้อกลับบ้าน", "category": "เมนูทานเล่น", "qty": 15, "amount": 1238.0}, {"date": "2026-12-03", "channel": "ซื้อกลับบ้าน", "category": "เพิ่มเติม (Add-on)", "qty": 17, "amount": 210.0}, {"date": "2026-12-03", "channel": "ซื้อกลับบ้าน", "category": "ชุดโปรโมชัน", "qty": 67, "amount": 15110.0}, {"date": "2026-12-03", "channel": "Grab", "category": "ไก่ทอด", "qty": 15, "amount": 1384.0}, {"date": "2026-12-03", "channel": "Grab", "category": "เมนูทานเล่น", "qty": 1, "amount": 119.0}, {"date": "2026-12-03", "channel": "Grab", "category": "เพิ่มเติม (Add-on)", "qty": 3, "amount": 45.0}, {"date": "2026-12-03", "channel": "LINE MAN", "category": "ไก่ทอด", "qty": 41, "amount": 874.0}, {"date": "2026-12-03", "channel": "LINE MAN", "category": "ต๊อกบกกี", "qty": 3, "amount": 249.0}, {"date": "2026-12-03", "channel": "LINE MAN", "category": "ข้าว/กระทะร้อน", "qty": 1, "amount": 179.0}, {"date": "2026-12-03", "channel": "LINE MAN", "category": "ซุป/เส้น", "qty": 5, "amount": 338.0}, {"date": "2026-12-03", "channel": "LINE MAN", "category": "เมนูทานเล่น", "qty": 1, "amount": 105.0}, {"date": "2026-12-03", "channel": "LINE MAN", "category": "เพิ่มเติม (Add-on)", "qty": 6, "amount": 135.0}, {"date": "2026-12-03", "channel": "LINE MAN", "category": "เครื่องดื่ม", "qty": 1, "amount": 0.0}, {"date": "2026-12-03", "channel": "LINE MAN", "category": "โปรโมชันออนไลน์", "qty": 18, "amount": 3898.0}, {"date": "2026-12-03", "channel": "ShopeeFood", "category": "ไก่ทอด", "qty": 12, "amount": 477.0}, {"date": "2026-12-03", "channel": "ShopeeFood", "category": "ต๊อกบกกี", "qty": 1, "amount": 0.0}, {"date": "2026-12-03", "channel": "ShopeeFood", "category": "เมนูทานเล่น", "qty": 2, "amount": 159.0}, {"date": "2026-12-03", "channel": "ShopeeFood", "category": "โปรโมชันออนไลน์", "qty": 3, "amount": 767.0}, {"date": "2026-12-04", "channel": "ทานที่ร้าน", "category": "ไก่ทอด", "qty": 24, "amount": 1073.0}, {"date": "2026-12-04", "channel": "ทานที่ร้าน", "category": "ต๊อกบกกี", "qty": 2, "amount": 378.0}, {"date": "2026-12-04", "channel": "ทานที่ร้าน", "category": "ข้าว/กระทะร้อน", "qty": 4, "amount": 357.0}, {"date": "2026-12-04", "channel": "ทานที่ร้าน", "category": "ซุป/เส้น", "qty": 6, "amount": 915.0}, {"date": "2026-12-04", "channel": "ทานที่ร้าน", "category": "เมนูทานเล่น", "qty": 1, "amount": 129.0}, {"date": "2026-12-04", "channel": "ทานที่ร้าน", "category": "เพิ่มเติม (Add-on)", "qty": 1, "amount": 10.0}, {"date": "2026-12-04", "channel": "ทานที่ร้าน", "category": "เครื่องดื่ม", "qty": 26, "amount": 244.0}, {"date": "2026-12-04", "channel": "ทานที่ร้าน", "category": "ชุดโปรโมชัน", "qty": 5, "amount": 1215.0}, {"date": "2026-12-04", "channel": "ซื้อกลับบ้าน", "category": "ไก่ทอด", "qty": 124, "amount": 2517.0}, {"date": "2026-12-04", "channel": "ซื้อกลับบ้าน", "category": "ต๊อกบกกี", "qty": 11, "amount": 2260.0}, {"date": "2026-12-04", "channel": "ซื้อกลับบ้าน", "category": "ข้าว/กระทะร้อน", "qty": 7, "amount": 745.0}, {"date": "2026-12-04", "channel": "ซื้อกลับบ้าน", "category": "ซุป/เส้น", "qty": 12, "amount": 1193.0}, {"date": "2026-12-04", "channel": "ซื้อกลับบ้าน", "category": "เมนูทานเล่น", "qty": 12, "amount": 1190.0}, {"date": "2026-12-04", "channel": "ซื้อกลับบ้าน", "category": "เพิ่มเติม (Add-on)", "qty": 6, "amount": 85.0}, {"date": "2026-12-04", "channel": "ซื้อกลับบ้าน", "category": "เครื่องดื่ม", "qty": 3, "amount": 0.0}, {"date": "2026-12-04", "channel": "ซื้อกลับบ้าน", "category": "ชุดโปรโมชัน", "qty": 52, "amount": 13218.0}, {"date": "2026-12-04", "channel": "Grab", "category": "ไก่ทอด", "qty": 13, "amount": 835.0}, {"date": "2026-12-04", "channel": "Grab", "category": "ต๊อกบกกี", "qty": 1, "amount": 249.0}, {"date": "2026-12-04", "channel": "Grab", "category": "ข้าว/กระทะร้อน", "qty": 2, "amount": 139.0}, {"date": "2026-12-04", "channel": "Grab", "category": "ซุป/เส้น", "qty": 1, "amount": 209.0}, {"date": "2026-12-04", "channel": "Grab", "category": "เพิ่มเติม (Add-on)", "qty": 1, "amount": 15.0}, {"date": "2026-12-04", "channel": "Grab", "category": "เครื่องดื่ม", "qty": 1, "amount": 39.0}, {"date": "2026-12-04", "channel": "LINE MAN", "category": "ไก่ทอด", "qty": 19, "amount": 359.0}, {"date": "2026-12-04", "channel": "LINE MAN", "category": "ต๊อกบกกี", "qty": 3, "amount": 0.0}, {"date": "2026-12-04", "channel": "LINE MAN", "category": "ซุป/เส้น", "qty": 1, "amount": 159.0}, {"date": "2026-12-04", "channel": "LINE MAN", "category": "เมนูทานเล่น", "qty": 3, "amount": 0.0}, {"date": "2026-12-04", "channel": "LINE MAN", "category": "เพิ่มเติม (Add-on)", "qty": 5, "amount": 110.0}, {"date": "2026-12-04", "channel": "LINE MAN", "category": "เครื่องดื่ม", "qty": 1, "amount": 0.0}, {"date": "2026-12-04", "channel": "LINE MAN", "category": "โปรโมชันออนไลน์", "qty": 11, "amount": 2429.0}, {"date": "2026-12-04", "channel": "ShopeeFood", "category": "ไก่ทอด", "qty": 6, "amount": 0.0}, {"date": "2026-12-04", "channel": "ShopeeFood", "category": "ต๊อกบกกี", "qty": 3, "amount": 249.0}, {"date": "2026-12-04", "channel": "ShopeeFood", "category": "ข้าว/กระทะร้อน", "qty": 1, "amount": 179.0}, {"date": "2026-12-04", "channel": "ShopeeFood", "category": "ซุป/เส้น", "qty": 1, "amount": 219.0}, {"date": "2026-12-04", "channel": "ShopeeFood", "category": "เมนูทานเล่น", "qty": 2, "amount": 0.0}, {"date": "2026-12-04", "channel": "ShopeeFood", "category": "เพิ่มเติม (Add-on)", "qty": 3, "amount": 80.0}, {"date": "2026-12-04", "channel": "ShopeeFood", "category": "เครื่องดื่ม", "qty": 1, "amount": 0.0}, {"date": "2026-12-04", "channel": "ShopeeFood", "category": "โปรโมชันออนไลน์", "qty": 5, "amount": 1085.0}], "pay": [{"date": "2026-12-02", "payment": "Credit Card", "bills": 6, "amount": 3100.0}, {"date": "2026-12-02", "payment": "QR Payment", "bills": 79, "amount": 22253.0}, {"date": "2026-12-02", "payment": "Grab", "bills": 1, "amount": 198.0}, {"date": "2026-12-02", "payment": "LINE MAN", "bills": 3, "amount": 936.0}, {"date": "2026-12-02", "payment": "Shopee Food", "bills": 1, "amount": 617.0}, {"date": "2026-12-03", "payment": "Cash", "bills": 4, "amount": 1023.0}, {"date": "2026-12-03", "payment": "Credit Card", "bills": 1, "amount": 453.0}, {"date": "2026-12-03", "payment": "QR Payment", "bills": 79, "amount": 23547.0}, {"date": "2026-12-03", "payment": "Grab", "bills": 5, "amount": 1548.0}, {"date": "2026-12-03", "payment": "LINE MAN", "bills": 20, "amount": 5653.0}, {"date": "2026-12-03", "payment": "Shopee Food", "bills": 6, "amount": 1278.0}, {"date": "2026-12-04", "payment": "Credit Card", "bills": 3, "amount": 1279.0}, {"date": "2026-12-04", "payment": "QR Payment", "bills": 64, "amount": 24250.0}, {"date": "2026-12-04", "payment": "Grab", "bills": 6, "amount": 1486.0}, {"date": "2026-12-04", "payment": "LINE MAN", "bills": 11, "amount": 3032.0}, {"date": "2026-12-04", "payment": "Shopee Food", "bills": 5, "amount": 1592.0}]};
+const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_D=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const CATS=['ชุดโปรโมชัน','ไก่ทอด','โปรโมชันออนไลน์','ต๊อกบกกี','ซุป/เส้น','ข้าว/กระทะร้อน','เมนูทานเล่น','เพิ่มเติม (Add-on)','เครื่องดื่ม','บรรจุภัณฑ์'];
+const CH=['ทานที่ร้าน','ซื้อกลับบ้าน','Grab','LINE MAN','ShopeeFood'];
+const CH_COL=['var(--red)','var(--slate)','var(--green)','var(--c3)','var(--c4)'];
+const PAY_COL={'QR Payment':'var(--red)','Credit Card':'var(--slate)','Cash':'var(--green)','Grab':'var(--c3)','LINE MAN':'var(--c4)','Shopee Food':'#8a7f78'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=n=>Math.round(n).toLocaleString('en-US');
+const f2=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const p1=n=>(Math.round(n*10)/10).toFixed(1);
+const K=n=>n>=1000?(n/1000).toFixed(1)+'K':f0(n);
+const parts=s=>{const [y,m,d]=s.split('-').map(Number);return {y,m,d,wd:new Date(Date.UTC(y,m-1,d)).getUTCDay()};};
+const dShort=s=>{const p=parts(s);return `${p.d} ${TH_M[p.m-1]}`;};
+const dLong=s=>{const p=parts(s);return `${TH_D[p.wd]}ที่ ${p.d} ${TH_M[p.m-1]} ${p.y+543}`;};
+const dPill=s=>{const p=parts(s);return `${TH_D[p.wd]} ${p.d} ${TH_M[p.m-1]} ${String(p.y+543).slice(2)}`;};
+const $=id=>document.getElementById(id);
+const days=D.daily.map(r=>r.date).sort();
+const fromHash=()=>location.hash.slice(1).replace(/^d(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3');
+let cur=days.includes(fromHash())?fromHash():days[days.length-1];
+
+function compute(day){
+  const cur=D.daily.find(r=>r.date===day), i=days.indexOf(day), prev=i>0?D.daily.find(r=>r.date===days[i-1]):null;
+  const hrs=D.hourly.filter(r=>r.date===day).sort((a,b)=>a.hour-b.hour);
+  const net=hrs.reduce((a,r)=>a+r.net_sales,0);
+  const act=hrs.filter(r=>r.bills>0);
+  const peak=hrs.slice().sort((a,b)=>b.net_sales-a.net_sales)[0];
+  const rng=(a,b)=>hrs.filter(r=>r.hour>=a&&r.hour<b).reduce((s,r)=>s+r.net_sales,0);
+  const cm={};D.cats.filter(r=>r.date===day).forEach(r=>{const m=cm[r.category]||(cm[r.category]={category:r.category,qty:0,amount:0,ch:{}});m.qty+=r.qty;m.amount+=r.amount;m.ch[r.channel]=(m.ch[r.channel]||0)+r.amount;});
+  const gross=Object.values(cm).reduce((a,m)=>a+m.amount,0);
+  const cats=Object.values(cm).map(m=>({...m,share:gross?m.amount/gross*100:0})).sort((a,b)=>b.amount-a.amount||b.qty-a.qty);
+  const chs=CH.map(c=>({channel:c,amount:cats.reduce((a,m)=>a+(m.ch[c]||0),0)})).filter(c=>c.amount>0||cats.some(m=>c.channel in m.ch)).map(c=>({...c,share:gross?c.amount/gross*100:0}));
+  const pays=D.pay.filter(r=>r.date===day).sort((a,b)=>b.amount-a.amount);
+  const ptot=pays.reduce((a,r)=>a+r.amount,0);
+  return {cur,prev,hrs,net,act,peak,cats,chs,gross,pays:pays.map(r=>({...r,share:ptot?r.amount/ptot*100:0})),
+    chg:prev?(cur.total_sales-prev.total_sales)/prev.total_sales*100:null,
+    chgAbs:prev?cur.total_sales-prev.total_sales:null,
+    lunch:net?rng(11,14)/net*100:0, eve:net?rng(16,20)/net*100:0};
+}
+
+function tipOf(el){let t=el.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';t.hidden=true;el.appendChild(t);}return t;}
+function showTip(el,t,ev,lines){t.innerHTML=lines.map((l,i)=>i?`<div>${esc(l)}</div>`:`<b>${esc(l)}</b>`).join('');t.hidden=false;
+  const r=el.getBoundingClientRect();let x=ev.clientX-r.left+12,y=ev.clientY-r.top+12;
+  if(x+t.offsetWidth>el.clientWidth)x=Math.max(0,ev.clientX-r.left-t.offsetWidth-12);
+  if(y+t.offsetHeight>el.clientHeight+30)y=Math.max(0,ev.clientY-r.top-t.offsetHeight-12);
+  t.style.left=x+'px';t.style.top=y+'px';}
+function bindTips(el,items){const t=tipOf(el);el.querySelectorAll('[data-i]').forEach(n=>{const f=ev=>showTip(el,t,ev,items[+n.dataset.i]);n.addEventListener('pointermove',f);n.addEventListener('pointerdown',f);n.addEventListener('pointerleave',()=>{t.hidden=true;});});}
+function measure(texts,size=12,weight=400){const c=measure.c||(measure.c=document.createElement('canvas').getContext('2d'));c.font=`${weight} ${size}px Nunito, Prompt, system-ui, sans-serif`;return Math.max(0,...texts.map(s=>c.measureText(s).width));}
+
+function render(){
+  const S=compute(cur), c=S.cur;
+  // day buttons
+  $('days').innerHTML=days.map(d=>`<button type="button" class="day" data-d="${d}" aria-pressed="${d===cur}">${esc(dPill(d))}</button>`).join('');
+  // lead
+  const top=S.cats[0];
+  const chgTxt=S.chg==null?' (วันแรกของช่วงข้อมูล จึงยังไม่มีวันก่อนหน้าให้เทียบ)'
+    :` ซึ่ง${S.chg>=0?'เพิ่มขึ้น':'ลดลง'} <b class="${S.chg>=0?'up':'down'}">${p1(Math.abs(S.chg))}%</b> จากวันก่อนหน้า (${esc(dShort(S.prev.date))})`;
+  $('lead').innerHTML=`วัน<b>${esc(dLong(cur))}</b> ร้านทำยอดขายสุทธิ <b>${f0(c.total_sales)}</b> บาท${chgTxt} หมวดที่ทำรายได้สูงสุดคือ <b>${esc(top.category)}</b> คิดเป็น <b>${p1(top.share)}%</b> ของยอดขาย และช่วงเวลาขายดีที่สุดคือ <b>${esc(S.peak.slot)} น.</b> (<b>${p1(S.peak.net_sales/S.net*100)}%</b> ของยอดทั้งวัน)`;
+  // KPIs
+  $('k-sales').textContent='฿'+f0(c.total_sales);
+  $('k-chg').innerHTML=S.chg==null?'ไม่มีวันก่อนหน้าให้เทียบ':`<span class="${S.chg>=0?'up':'down'}">${S.chg>=0?'▲ +':'▼ '}${p1(S.chg)}%</span> เทียบ ${esc(dShort(S.prev.date))} (${S.chgAbs>=0?'+':'−'}฿${f0(Math.abs(S.chgAbs))})`;
+  $('k-bills').textContent=f0(c.bills); $('k-avgbill').textContent=f2(c.total_sales/c.bills);
+  $('k-pax').textContent=f0(c.customers); $('k-avgpax').textContent=f2(c.total_sales/c.customers);
+  $('k-shift').textContent=`${c.shift_open}–${c.shift_close}`;
+  $('k-first').textContent=S.act.length?S.act[0].slot:'—'; $('k-last').textContent=S.act.length?S.act[S.act.length-1].slot:'—';
+  $('k-disc').textContent='฿'+f0(c.discount); $('k-void').textContent=f0(c.void_bills); $('k-voidamt').textContent=f0(c.void_amount);
+  // category table
+  $('cat-body').innerHTML=S.cats.map(m=>`<tr><td>${esc(m.category)}</td><td>${f0(m.qty)}</td><td>${f0(m.amount)}</td><td>${p1(m.share)}</td>${CH.map(ch=>`<td>${m.ch[ch]?f0(m.ch[ch]):'–'}</td>`).join('')}</tr>`).join('');
+  $('cat-foot').innerHTML=`<tr><td>รวม</td><td>${f0(S.cats.reduce((a,m)=>a+m.qty,0))}</td><td>${f0(S.gross)}</td><td>100.0</td>${CH.map(ch=>{const r=S.chs.find(x=>x.channel===ch);return `<td>${r?f0(r.amount):'–'}</td>`;}).join('')}</tr>`;
+  $('period').innerHTML=`ช่วงกลางวัน (11:00–14:00 น.) ทำยอดได้ <b>${p1(S.lunch)}%</b> ส่วนช่วงเย็น (16:00–20:00 น.) ทำยอดได้ <b>${p1(S.eve)}%</b> ของยอดทั้งวัน`;
+  // stacked bars
+  const stack=(barId,legId,rows,key,col)=>{
+    $(barId).innerHTML=rows.map((r,i)=>`<span data-i="${i}" style="width:${r.share}%;background:${col(r)}">${r.share>=9?p1(r.share)+'%':''}</span>`).join('');
+    $(legId).innerHTML=rows.map(r=>`<span><i style="background:${col(r)}"></i>${esc(r[key])} <b>฿${f0(r.amount)}</b> (${p1(r.share)}%)</span>`).join('');
+    bindTips($(barId).parentElement,rows.map(r=>[r[key],'฿'+f0(r.amount)+' ('+p1(r.share)+'%)'].concat(r.bills!=null?[r.bills+' บิล']:[])));
+  };
+  stack('chan-bar','chan-legend',S.chs,'channel',r=>CH_COL[CH.indexOf(r.channel)]);
+  stack('pay-bar','pay-legend',S.pays,'payment',r=>PAY_COL[r.payment]||'var(--muted)');
+  drawCharts();
+  if(location.hash!=='#d'+cur.replace(/-/g,'')) history.replaceState(null,'','#d'+cur.replace(/-/g,''));
+}
+
+function drawCatChart(S){
+  const el=$('cat-chart'),W=el.clientWidth||600,rows=S.cats.filter(r=>r.amount>0||r.qty>0),bh=28,gap=9,H=rows.length*(bh+gap);
+  const lw=measure(rows.map(r=>r.category),13,700)+12;
+  const vt=r=>'฿'+f0(r.amount)+' · '+p1(r.share)+'%';
+  const vw=measure(rows.map(vt),12,700)+10;
+  const max=Math.max(1,...rows.map(r=>r.amount)),bw=Math.max(40,W-lw-vw);
+  el.innerHTML=`<svg role="img" aria-label="แผนภูมิแท่งยอดขายแยกตามหมวดสินค้า" height="${H}" viewBox="0 0 ${W} ${H}">${rows.map((r,i)=>{const y=i*(bh+gap),w=Math.max(2,r.amount/max*bw);
+    return `<text x="0" y="${y+bh/2+5}" style="font-size:13px;font-weight:700;fill:var(--ink)">${esc(r.category)}</text>
+    <rect data-i="${i}" x="${lw}" y="${y}" width="${w}" height="${bh}" rx="6" style="fill:${i===0?'var(--red)':'var(--slate)'}"></rect>
+    <text class="val" x="${lw+w+7}" y="${y+bh/2+5}">${esc(vt(r))}</text>`;}).join('')}</svg>`;
+  bindTips(el,rows.map(r=>[r.category,'ยอดขาย ฿'+f0(r.amount)+' ('+p1(r.share)+'%)','จำนวน '+f0(r.qty)+' รายการ']));
+}
+
+function drawHourChart(S){
+  const el=$('hour-chart'),W=el.clientWidth||600,H=260,rows=S.hrs,m={t:24,r:6,b:34};
+  const max=Math.max(1,...rows.map(r=>r.net_sales))*1.12;
+  const ticks=[0,1,2,3,4].map(i=>Math.round(max/4*i/1000)*1000).filter((v,i,a)=>a.indexOf(v)===i&&v<=max);
+  m.l=measure(ticks.map(K),12)+10;
+  const y=v=>H-m.b-(v/max)*(H-m.t-m.b),bw=(W-m.l-m.r)/rows.length,pad=bw*0.18;
+  const pk=S.peak.hour,showAll=bw>=38,step=bw<28?2:1;
+  el.innerHTML=`<svg role="img" aria-label="แผนภูมิแท่งยอดขายสุทธิรายชั่วโมง" height="${H}" viewBox="0 0 ${W} ${H}">
+  ${ticks.map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" style="stroke:var(--grid)"/><text x="${m.l-8}" y="${y(t)+4}" text-anchor="end">${K(t)}</text>`).join('')}
+  ${rows.map((r,i)=>{const x=m.l+i*bw+pad,w=bw-2*pad,h=H-m.b-y(r.net_sales);
+    return `<rect data-i="${i}" x="${x}" y="${y(r.net_sales)}" width="${w}" height="${Math.max(0,h)}" rx="4" style="fill:${r.hour===pk?'var(--red)':'var(--slate)'};opacity:${r.hour===pk?1:.8}"/>
+    ${r.net_sales>0&&(showAll||r.hour===pk)?`<text class="val" x="${x+w/2}" y="${y(r.net_sales)-6}" text-anchor="middle">${showAll?K(r.net_sales):'฿'+f0(r.net_sales)}</text>`:''}
+    ${i%step===0?`<text x="${x+w/2}" y="${H-m.b+18}" text-anchor="middle">${String(r.hour).padStart(2,'0')}:00</text>`:''}`;}).join('')}
+  <line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--muted)"/></svg>`;
+  bindTips(el,rows.map(r=>[r.slot+' น.','ยอดขายสุทธิ ฿'+f0(r.net_sales),r.bills+' บิล · '+r.customers+' คน',r.bills?'เฉลี่ย ฿'+f0(r.net_sales/r.bills)+'/บิล':'ไม่มีบิล'].concat(r.discount?['ส่วนลด ฿'+f0(r.discount)]:[])));
+}
+
+function heat(el,keys,label,val,tipf,aria){
+  const W=el.clientWidth||400,ch=28,top=26,lw=measure(keys.map(label),12)+12,cw=(W-lw)/days.length;
+  const all=[];keys.forEach(k=>days.forEach(d=>all.push(val(k,d))));const max=Math.max(1,...all.map(v=>v.v));
+  const items=[];let i=0;
+  el.innerHTML=`<svg role="img" aria-label="${esc(aria)}" height="${top+keys.length*ch}" viewBox="0 0 ${W} ${top+keys.length*ch}">
+  ${days.map((d,j)=>`<text x="${lw+j*cw+cw/2}" y="15" text-anchor="middle" style="${d===cur?'font-weight:800;fill:var(--ink)':''}">${esc(dShort(d))}</text>`).join('')}
+  ${keys.map((k,r)=>`<text x="0" y="${top+r*ch+ch/2+4}">${esc(label(k))}</text>`+days.map((d,j)=>{const c=val(k,d),a=c.v>0?.1+.85*c.v/max:.04;items.push(tipf(k,d,c));
+    return `<rect data-i="${i++}" x="${lw+j*cw+2}" y="${top+r*ch+1}" width="${cw-4}" height="${ch-2}" rx="4" style="fill:var(--red);fill-opacity:${a};${d===cur?'stroke:var(--ink);stroke-width:1.5':''}"/>`+
+    (cw>=48?`<text x="${lw+j*cw+cw/2}" y="${top+r*ch+ch/2+4}" text-anchor="middle" style="pointer-events:none;font-weight:700;fill:${c.v/max>.5?'#fff':'var(--ink)'}">${c.v>0?K(c.v):'–'}</text>`:'');}).join('')).join('')}</svg>`;
+  bindTips(el,items);
+}
+
+function drawCharts(){
+  const S=compute(cur);
+  drawCatChart(S); drawHourChart(S);
+  const cbd={};D.cats.forEach(r=>{const k=r.date+'|'+r.category;cbd[k]=(cbd[k]||0)+r.amount;});
+  heat($('cat-heat'),CATS.filter(c=>days.some(d=>cbd[d+'|'+c]>0)),k=>k,(k,d)=>({v:cbd[d+'|'+k]||0}),(k,d,c)=>[k,dLong(d),'฿'+f0(c.v)],'ตารางสียอดขายแต่ละหมวดสินค้าในแต่ละวัน');
+  const hours=[...new Set(D.hourly.map(r=>r.hour))].sort((a,b)=>a-b);
+  heat($('hour-heat'),hours,h=>String(h).padStart(2,'0')+':00',(h,d)=>{const r=D.hourly.find(x=>x.hour===h&&x.date===d);return {v:r?r.net_sales:0,r};},
+    (h,d,c)=>[(c.r?c.r.slot:h+':00')+' น.',dLong(d),'฿'+f0(c.v)+(c.r?' · '+c.r.bills+' บิล':'')],'ตารางสียอดขายแต่ละชั่วโมงในแต่ละวัน');
+}
+
+$('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(b){cur=b.dataset.d;render();}});
+$('days').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const i=days.indexOf(cur)+(e.key==='ArrowRight'?1:-1);if(i>=0&&i<days.length){cur=days[i];render();$('days').querySelector(`[data-d="${cur}"]`).focus();}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1).replace(/^d(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3');if(days.includes(h)&&h!==cur){cur=h;render();}});
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(drawCharts,60);});ro.observe(document.querySelector('.wrap'));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCharts);
+render();
+}
+</script>
+</body>
+</html>
