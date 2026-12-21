@@ -116,7 +116,7 @@ h3{font:700 clamp(18px,2.1vw,22px)/1.25 var(--disp);margin:0;color:var(--ink)}
       </table>
     </div>
     <div class="dlv" id="dlv">
-      <div><h3 id="dlv-h">ยอดขาย Delivery และค่า GP</h3><p class="note">รวมทุกวันในช่วงข้อมูล เฉพาะแอปเดลิเวอรี่ (ยอดขายก่อนหักส่วนลด ตามรายงาน Daily Sales) หักค่า GP ตามอัตราของแต่ละแอป: LINE MAN 21% · ShopeeFood 15% · Grab 22%</p></div>
+      <div><h3 id="dlv-h">ยอดขาย Delivery และค่า GP</h3><p class="note">รวมทุกวันในช่วงข้อมูล เฉพาะแอปเดลิเวอรี่ ใช้ยอดหลังหักส่วนลด (ยอดรับชำระของแต่ละแอปในรายงาน Daily Sales) หักค่า GP ตามอัตราของแต่ละแอป: LINE MAN 21% · ShopeeFood 15% · Grab 22%</p></div>
       <div class="kpis" id="dlv-kpis"></div>
       <div class="scroll">
         <table>
@@ -186,7 +186,7 @@ h3{font:700 clamp(18px,2.1vw,22px)/1.25 var(--disp);margin:0;color:var(--ink)}
 
   <details>
     <summary>คำอธิบายตัวเลข</summary>
-    <p>ยอดขายสุทธิ = ยอดขายหลังหักส่วนลด (รวม VAT 7%) ตรงกับ “Total Sales” ในรายงาน Daily Sales · ยอดขายตามหมวดและช่องทางเป็นยอดก่อนหักส่วนลด จึงรวมแล้วสูงกว่ายอดขายสุทธิเท่ากับส่วนลดของวันนั้น · ยอดตามวิธีชำระเงินเป็นยอดรับชำระจริงหลังหักส่วนลด · “ชุดโปรโมชัน” คือเมนูเซ็ตโปรโมชันหน้าร้าน ส่วน “โปรโมชันออนไลน์” คือเซ็ตที่ขายผ่านแอปเดลิเวอรี · รายการที่ยอดเป็น 0 บาท คือรายการที่รวมอยู่ในเซ็ตโปรโมชันแล้ว · ช่วงกลางวัน 11:00–14:00 น. และช่วงเย็น 16:00–20:00 น. เป็นช่วงที่กำหนดไว้เพื่อการสรุป · เวลาเปิด–ปิดกะมาจาก Shift Close Summary · ค่า GP = ยอดขายของแต่ละแอปเดลิเวอรี่ × อัตรา GP ของแอปนั้น (LINE MAN 21%, ShopeeFood 15%, Grab 22%) ปัดเป็นบาท อัตรา GP เฉลี่ย = ค่า GP รวม ÷ ยอด Delivery · วันที่ไม่มีข้อมูลจากระบบ POS ถือเป็นวันหยุดของร้าน จึงไม่นับรวมในยอดรวม ค่าเฉลี่ย และการเปรียบเทียบ</p>
+    <p>ยอดขายสุทธิ = ยอดขายหลังหักส่วนลด (รวม VAT 7%) ตรงกับ “Total Sales” ในรายงาน Daily Sales · ยอดขายตามหมวดและช่องทางเป็นยอดก่อนหักส่วนลด จึงรวมแล้วสูงกว่ายอดขายสุทธิเท่ากับส่วนลดของวันนั้น · ยอดตามวิธีชำระเงินเป็นยอดรับชำระจริงหลังหักส่วนลด · “ชุดโปรโมชัน” คือเมนูเซ็ตโปรโมชันหน้าร้าน ส่วน “โปรโมชันออนไลน์” คือเซ็ตที่ขายผ่านแอปเดลิเวอรี · รายการที่ยอดเป็น 0 บาท คือรายการที่รวมอยู่ในเซ็ตโปรโมชันแล้ว · ช่วงกลางวัน 11:00–14:00 น. และช่วงเย็น 16:00–20:00 น. เป็นช่วงที่กำหนดไว้เพื่อการสรุป · เวลาเปิด–ปิดกะมาจาก Shift Close Summary · ยอด Delivery ในส่วนภาพรวมเป็นยอดหลังหักส่วนลด (ยอดรับชำระผ่าน LINE MAN, Shopee Food และ Grab) จึงอาจต่ำกว่ายอดตามช่องทางในรายละเอียดรายวันซึ่งเป็นยอดก่อนหักส่วนลด · ค่า GP = ยอดขายหลังหักส่วนลดของแต่ละแอปเดลิเวอรี่ × อัตรา GP ของแอปนั้น (LINE MAN 21%, ShopeeFood 15%, Grab 22%) ปัดเป็นบาท อัตรา GP เฉลี่ย = ค่า GP รวม ÷ ยอด Delivery · วันที่ไม่มีข้อมูลจากระบบ POS ถือเป็นวันหยุดของร้าน จึงไม่นับรวมในยอดรวม ค่าเฉลี่ย และการเปรียบเทียบ</p>
   </details>
   <p class="foot">ที่มา: รายงาน Daily Sales และรายงานการขายตามรายชั่วโมง จากระบบ POS สาขาบางกรวย-ไทรน้อย</p>
 </div>
@@ -200,6 +200,7 @@ const TH_DS=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
 const CATS=['ชุดโปรโมชัน','ไก่ทอด','โปรโมชันออนไลน์','ต๊อกบกกี','ซุป/เส้น','ข้าว/กระทะร้อน','เมนูทานเล่น','เพิ่มเติม (Add-on)','เครื่องดื่ม','บรรจุภัณฑ์'];
 const CH=['ทานที่ร้าน','ซื้อกลับบ้าน','Grab','LINE MAN','ShopeeFood'];
 const GP_RATE={'LINE MAN':0.21,'ShopeeFood':0.15,'Grab':0.22}; // delivery-app GP rates (user, 22 Dec 2026)
+const GP_PAY={'LINE MAN':'LINE MAN','Shopee Food':'ShopeeFood','Grab':'Grab'}; // POS payment name -> app; payment amounts are after discount
 const CH_COL=['var(--red)','var(--slate)','var(--green)','var(--c3)','var(--c4)'];
 const PAY_COL={'QR Payment':'var(--red)','Credit Card':'var(--slate)','Cash':'var(--green)','Grab':'var(--c3)','LINE MAN':'var(--c4)','Shopee Food':'#8a7f78'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -319,14 +320,15 @@ function renderRange(){
 }
 function renderDelivery(card){
   const apps=Object.keys(GP_RATE), sum={};apps.forEach(a=>sum[a]=0);let all=0;
-  D.cats.forEach(r=>{all+=r.amount;if(r.channel in sum)sum[r.channel]+=r.amount;});
+  D.pay.forEach(r=>{const a=GP_PAY[r.payment];if(a)sum[a]+=r.amount;}); // after discount
+  all=D.daily.reduce((a,r)=>a+r.total_sales,0); // net sales, all channels, after discount
   const rows=apps.map(a=>({app:a,rate:GP_RATE[a],amt:sum[a],gp:Math.round(sum[a]*GP_RATE[a])})).sort((x,y)=>y.amt-x.amt);
   const dl=rows.reduce((a,r)=>a+r.amt,0), gp=rows.reduce((a,r)=>a+r.gp,0), n=days.length;
   $('dlv-h').textContent=`ยอดขาย Delivery และค่า GP (รวม ${n} วัน${HOL.length?'ที่เปิดขาย':''})`;
-  $('dlv-kpis').innerHTML=card('ยอดขาย Delivery รวม','฿'+f0(dl),`${p1(all?dl/all*100:0)}% ของยอดขายทุกช่องทาง (฿${f0(all)}) · เฉลี่ย ฿${f0(dl/n)}/วัน`,1)
+  $('dlv-kpis').innerHTML=card('ยอดขาย Delivery รวม','฿'+f0(dl),`${p1(all?dl/all*100:0)}% ของยอดขายสุทธิทุกช่องทาง (฿${f0(all)}) · เฉลี่ย ฿${f0(dl/n)}/วัน`,1)
     +`<div class="card gp"><div class="k">ค่า GP รวม</div><div class="v">฿${f0(gp)}</div><div class="s">อัตราเฉลี่ย ${p1(dl?gp/dl*100:0)}% ของยอด Delivery</div></div>`
     +`<div class="card net"><div class="k">Delivery หลังหัก GP</div><div class="v">฿${f0(dl-gp)}</div><div class="s">ร้านได้รับจริงจากแอปเดลิเวอรี่</div></div>`
-    +card('ยอดขายรวมหลังหัก GP','฿'+f0(all-gp),`ยอดขายทุกช่องทาง (ก่อนหักส่วนลด) − ค่า GP`);
+    +card('ยอดขายรวมหลังหัก GP','฿'+f0(all-gp),`ยอดขายสุทธิทุกช่องทาง (หลังหักส่วนลด) − ค่า GP`);
   $('dlv-body').innerHTML=rows.map(r=>`<tr><td>${esc(r.app)}</td><td>${Math.round(r.rate*100)}%</td><td>${f0(r.amt)}</td><td>${p1(dl?r.amt/dl*100:0)}%</td><td class="gpv">${f0(r.gp)}</td><td>${f0(r.amt-r.gp)}</td></tr>`).join('');
   $('dlv-foot').innerHTML=`<tr><td>รวม Delivery</td><td>${p1(dl?gp/dl*100:0)}%</td><td>${f0(dl)}</td><td>100.0%</td><td class="gpv">${f0(gp)}</td><td>${f0(dl-gp)}</td></tr>`;
 }
